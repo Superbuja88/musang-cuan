@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Musang Cuan — Laporan Investor Gajian</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body { background: #061f21; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; padding: 16px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+.mc { background: #0D3B3E; border-radius: 20px; padding: 20px 16px 16px; width: 100%; max-width: 390px; }
+
+.mc-brand { text-align: center; font-size: 10px; color: #00D4CF; letter-spacing: 2.5px; text-transform: uppercase; margin-bottom: 4px; }
+.mc-title { text-align: center; font-size: 18px; font-weight: 600; color: #ffffff; margin-bottom: 16px; }
+
+.input-section { background: #082628; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+.section-label { font-size: 10px; color: #C8E600; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 12px; font-weight: 600; }
+
+.iblock { margin-bottom: 12px; }
+.iblock:last-child { margin-bottom: 0; }
+.iblock-header { display: flex; align-items: baseline; gap: 6px; margin-bottom: 6px; }
+.iblock-ticker { font-size: 14px; font-weight: 600; color: #ffffff; }
+.iblock-name { font-size: 10px; color: #7DD3D5; }
+.input-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.iblock input {
+  width: 100%;
+  background: #0D3B3E;
+  border: 0.5px solid #00D4CF55;
+  border-radius: 8px;
+  color: #ffffff;
+  font-size: 14px;
+  padding: 10px 10px;
+  outline: none;
+  -webkit-appearance: none;
+}
+.iblock input::placeholder { color: #7DD3D566; }
+.iblock input:focus { border-color: #C8E600; }
+
+.calc-btn {
+  display: block;
+  width: 100%;
+  background: #C8E600;
+  color: #000000;
+  border: none;
+  border-radius: 10px;
+  padding: 15px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-bottom: 14px;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.calc-btn:active { opacity: 0.85; }
+
+.results { display: none; }
+.results.show { display: block; }
+
+/* IDR */
+.idr-card { background: #082628; border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+.idr-lbl { font-size: 10px; color: #C8E600; letter-spacing: 1px; font-weight: 600; }
+.idr-src { font-size: 9px; color: #7DD3D5; margin-top: 1px; margin-bottom: 6px; }
+.idr-rate { font-size: 12px; color: #ffffff; }
+.idr-rate span { color: #7DD3D5; }
+.idr-dir { font-size: 10px; color: #7DD3D5; margin-top: 3px; }
+.idr-pct { font-size: 30px; font-weight: 700; text-align: right; line-height: 1; }
+.idr-pct-lbl { font-size: 10px; color: #7DD3D5; text-align: right; margin-top: 4px; }
+
+/* DONUT */
+.donut-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.donut-card { background: #082628; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; align-items: center; }
+.donut-ticker { font-size: 12px; font-weight: 600; color: #ffffff; align-self: flex-start; }
+.donut-name { font-size: 9px; color: #7DD3D5; align-self: flex-start; margin-bottom: 10px; }
+.donut-wrap { position: relative; width: 96px; height: 96px; margin: 0 auto 10px; }
+.donut-wrap svg { width: 96px; height: 96px; }
+.donut-center { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); text-align: center; pointer-events: none; }
+.donut-center-val { font-size: 16px; font-weight: 700; line-height: 1; }
+.donut-center-lbl { font-size: 8px; color: #7DD3D5; margin-top: 2px; }
+.drow { display: flex; justify-content: space-between; width: 100%; padding: 3px 0; border-bottom: 0.5px solid #00D4CF11; }
+.drow:last-child { border-bottom: none; }
+.drow-lbl { font-size: 10px; color: #7DD3D5; }
+.drow-val { font-size: 11px; font-weight: 600; }
+
+/* TOTAL */
+.total-card { background: #082628; border-radius: 14px; padding: 16px; }
+.total-title { font-size: 10px; color: #C8E600; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 14px; font-weight: 600; }
+
+.pos { color: #C8E600; }
+.neg { color: #ff6b6b; }
+.neu { color: #7DD3D5; }
+
+.footer-txt { text-align: center; font-size: 9px; color: #7DD3D544; margin-top: 14px; letter-spacing: 1.5px; }
+</style>
+</head>
+<body>
+<div class="mc">
+  <div class="mc-brand">Musang Cuan</div>
+  <div class="mc-title">Laporan Investor Gajian</div>
+
+  <div class="input-section">
+    <div class="section-label">Kalkulator Aset</div>
+    <div class="iblock">
+      <div class="iblock-header"><span class="iblock-ticker">SPY</span><span class="iblock-name">S&P 500 ETF</span></div>
+      <div class="input-pair">
+        <input type="number" id="spy-prev" placeholder="Harga awal" step="0.01">
+        <input type="number" id="spy-curr" placeholder="Harga akhir" step="0.01">
+      </div>
+    </div>
+    <div class="iblock">
+      <div class="iblock-header"><span class="iblock-ticker">QQQ</span><span class="iblock-name">Nasdaq 100 ETF</span></div>
+      <div class="input-pair">
+        <input type="number" id="qqq-prev" placeholder="Harga awal" step="0.01">
+        <input type="number" id="qqq-curr" placeholder="Harga akhir" step="0.01">
+      </div>
+    </div>
+    <div class="iblock">
+      <div class="iblock-header"><span class="iblock-ticker">USD/IDR</span><span class="iblock-name">JISDOR · Bank Indonesia</span></div>
+      <div class="input-pair">
+        <input type="number" id="idr-prev" placeholder="Kurs awal" step="1">
+        <input type="number" id="idr-curr" placeholder="Kurs akhir" step="1">
+      </div>
+    </div>
+  </div>
+
+  <button class="calc-btn" id="calc-btn">Hitung hasil minggu ini →</button>
+
+  <div class="results" id="results">
+    <div class="idr-card" id="idr-block"></div>
+    <div class="donut-grid" id="donut-grid"></div>
+    <div class="total-card" id="total-block"></div>
+  </div>
+
+  <div class="footer-txt">MELEK CUAN · MUSANG CUAN · Bukan rekomendasi investasi</div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  var btn = document.getElementById('calc-btn');
+  btn.addEventListener('touchend', function(e) {
+    e.preventDefault();
+    calculate();
+  });
+  btn.addEventListener('click', function(e) {
+    calculate();
+  });
+});
+
+function sign(v){ return v > 0 ? '+' : ''; }
+function f(v){ return v.toFixed(2); }
+function cls(v){ return v > 0 ? 'pos' : v < 0 ? 'neg' : 'neu'; }
+
+function donutSVG(val, color) {
+  const cx = 48, cy = 48, r = 38;
+  const circ = 2 * Math.PI * r;
+  const filled = Math.min(Math.abs(val) / 15, 1) * circ;
+  return `<svg viewBox="0 0 96 96">
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#0D3B3E" stroke-width="11"/>
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${color}" stroke-width="11"
+      stroke-dasharray="${filled.toFixed(2)} ${circ.toFixed(2)}" stroke-linecap="round"
+      transform="rotate(-90 ${cx} ${cy})"/>
+  </svg>`;
+}
+
+function barRow(label, val) {
+  const color = val >= 0 ? '#C8E600' : '#ff6b6b';
+  const w = Math.min(Math.abs(val) / 15 * 50, 50);
+  const leftPos = val >= 0 ? '50%' : (50 - w).toFixed(1) + '%';
+  return `<div style="margin-bottom:8px;">
+    <div style="display:flex;justify-content:space-between;margin-bottom:3px;">
+      <span style="font-size:11px;color:#7DD3D5;">${label}</span>
+      <span style="font-size:12px;font-weight:600;color:${color};">${sign(val)}${f(val)}%</span>
+    </div>
+    <div style="position:relative;height:8px;background:#0D3B3E;border-radius:99px;overflow:hidden;">
+      <div style="position:absolute;top:0;left:50%;width:1px;height:100%;background:#7DD3D533;"></div>
+      <div style="position:absolute;top:0;left:${leftPos};width:${w.toFixed(1)}%;height:100%;background:${color};border-radius:99px;"></div>
+    </div>
+  </div>`;
+}
+
+function calculate() {
+  const spyP = parseFloat(document.getElementById('spy-prev').value);
+  const spyC = parseFloat(document.getElementById('spy-curr').value);
+  const qqqP = parseFloat(document.getElementById('qqq-prev').value);
+  const qqqC = parseFloat(document.getElementById('qqq-curr').value);
+  const idrP = parseFloat(document.getElementById('idr-prev').value);
+  const idrC = parseFloat(document.getElementById('idr-curr').value);
+  if ([spyP,spyC,qqqP,qqqC,idrP,idrC].some(isNaN)) return;
+
+  const spyRet = ((spyC - spyP) / spyP) * 100;
+  const qqqRet = ((qqqC - qqqP) / qqqP) * 100;
+  const idrRet = ((idrC - idrP) / idrP) * 100;
+  const spyReal = spyRet + idrRet;
+  const qqqReal = qqqRet + idrRet;
+  const avg = (spyReal + qqqReal) / 2;
+
+  const idrColor = idrRet > 0 ? '#C8E600' : idrRet < 0 ? '#ff6b6b' : '#7DD3D5';
+  const idrDir = idrRet > 0 ? 'Rupiah melemah · dollar menguat' : idrRet < 0 ? 'Rupiah menguat · dollar melemah' : 'Kurs stabil';
+
+  document.getElementById('idr-block').innerHTML = `
+    <div>
+      <div class="idr-lbl">USD / IDR · JISDOR</div>
+      <div class="idr-src">Sumber: Bank Indonesia (bi.go.id)</div>
+      <div class="idr-rate">Rp${idrP.toLocaleString('id-ID')} <span>→</span> Rp${idrC.toLocaleString('id-ID')}</div>
+      <div class="idr-dir">${idrDir}</div>
+    </div>
+    <div>
+      <div class="idr-pct" style="color:${idrColor}">${sign(idrRet)}${f(idrRet)}%</div>
+      <div class="idr-pct-lbl">perubahan kurs</div>
+    </div>`;
+
+  const spyColor = spyReal >= 0 ? '#C8E600' : '#ff6b6b';
+  const qqqColor = qqqReal >= 0 ? '#C8E600' : '#ff6b6b';
+
+  document.getElementById('donut-grid').innerHTML = `
+    <div class="donut-card">
+      <div class="donut-ticker">SPY</div>
+      <div class="donut-name">S&P 500 ETF</div>
+      <div class="donut-wrap">
+        ${donutSVG(spyReal, spyColor)}
+        <div class="donut-center">
+          <div class="donut-center-val ${cls(spyReal)}">${sign(spyReal)}${f(spyReal)}%</div>
+          <div class="donut-center-lbl">IDR return</div>
+        </div>
+      </div>
+      <div class="drow"><span class="drow-lbl">USD</span><span class="drow-val ${cls(spyRet)}">${sign(spyRet)}${f(spyRet)}%</span></div>
+      <div class="drow"><span class="drow-lbl">Kurs</span><span class="drow-val ${cls(idrRet)}">${sign(idrRet)}${f(idrRet)}%</span></div>
+    </div>
+    <div class="donut-card">
+      <div class="donut-ticker">QQQ</div>
+      <div class="donut-name">Nasdaq 100 ETF</div>
+      <div class="donut-wrap">
+        ${donutSVG(qqqReal, qqqColor)}
+        <div class="donut-center">
+          <div class="donut-center-val ${cls(qqqReal)}">${sign(qqqReal)}${f(qqqReal)}%</div>
+          <div class="donut-center-lbl">IDR return</div>
+        </div>
+      </div>
+      <div class="drow"><span class="drow-lbl">USD</span><span class="drow-val ${cls(qqqRet)}">${sign(qqqRet)}${f(qqqRet)}%</span></div>
+      <div class="drow"><span class="drow-lbl">Kurs</span><span class="drow-val ${cls(idrRet)}">${sign(idrRet)}${f(idrRet)}%</span></div>
+    </div>`;
+
+  const avgColor = avg >= 0 ? '#C8E600' : '#ff6b6b';
+  const avgW = Math.min(Math.abs(avg) / 15 * 50, 50);
+  const avgLeft = avg >= 0 ? '50%' : (50 - avgW).toFixed(1) + '%';
+
+  document.getElementById('total-block').innerHTML = `
+    <div class="total-title">Total Aset Minggu Ini</div>
+    ${barRow('SPY real IDR return', spyReal)}
+    ${barRow('QQQ real IDR return', qqqReal)}
+    <div style="border-top:0.5px solid #00D4CF22;margin:10px 0;"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+      <span style="font-size:13px;color:#00D4CF;">Rata-rata kenaikan aset</span>
+      <span style="font-size:28px;font-weight:700;color:${avgColor};">${sign(avg)}${f(avg)}%</span>
+    </div>
+    <div style="position:relative;height:14px;background:#0D3B3E;border-radius:99px;overflow:hidden;">
+      <div style="position:absolute;top:0;left:50%;width:1.5px;height:100%;background:#7DD3D533;"></div>
+      <div style="position:absolute;top:0;left:${avgLeft};width:${avgW.toFixed(1)}%;height:100%;background:${avgColor};border-radius:99px;"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;margin-top:4px;">
+      <span style="font-size:9px;color:#7DD3D5;">−15%</span>
+      <span style="font-size:9px;color:#7DD3D5;">0</span>
+      <span style="font-size:9px;color:#7DD3D5;">+15%</span>
+    </div>`;
+
+  document.getElementById('results').classList.add('show');
+  document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+</script>
+</body>
+</html>
